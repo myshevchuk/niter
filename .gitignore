@@ -1,0 +1,10 @@
+# Emacs
+*.elc
+*~
+\#*\#
+.\#*
+/auto-save-list/
+
+# Package build / test artifacts
+/.cask/
+/dist/
