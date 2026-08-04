@@ -8,3 +8,6 @@
 # Package build / test artifacts
 /.cask/
 /dist/
+
+# Per-user Claude Code settings (project shares .claude/ commands and skills).
+.claude/settings.local.json
