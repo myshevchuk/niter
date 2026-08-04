@@ -22,12 +22,25 @@ headline (as org does for skip functions), returning non-nil when the entry
 ```elisp
 (require 'elute)
 
-;; Skip entries that are TODO *and* not tagged :urgent:.
+;; Elute entries that are TODO *and* not tagged :urgent:.
 (setq org-agenda-skip-function
-      (elute
-       (elute-and
-        (elute-std 'todo '("TODO"))
-        (elute-not (elute-tag "urgent")))))
+      '(elute
+        (elute-and
+         (elute-std 'todo '("TODO"))
+         (elute-not (elute-tag "urgent")))))
+```
+
+Note the quote. Org consults `org-agenda-skip-function` once per candidate
+headline — calling it if it holds a function, otherwise evaluating it as a
+form. `elute` reports on the entry point is on, so the variable holds the
+**unevaluated form**; giving it `(elute ...)` unquoted calls the boundary once,
+wherever point happens to be, and stores that one answer. A function works too:
+
+```elisp
+(setq org-agenda-skip-function
+      (lambda ()
+        (elute (elute-and (elute-std 'todo '("TODO"))
+                          (elute-not (elute-tag "urgent"))))))
 ```
 
 ### Combinators
@@ -41,8 +54,10 @@ headline (as org does for skip functions), returning non-nil when the entry
 
 ### Boundary
 
-`(elute pred &optional scope)` returns the value you hand to
-`org-agenda-skip-function`. SCOPE is `entry` (default) or `subtree`.
+`(elute pred &optional scope)` evaluates PRED at the entry point is on and
+returns Org's verdict for that entry: a position when PRED matches, `nil` when
+it does not. SCOPE is `entry` (default) or `subtree`, and sets how far a match
+skips.
 
 ### Built-in conditions and introspection
 

@@ -49,6 +49,18 @@
 ;; beginning of a headline (as org does for skip functions), returning
 ;; non-nil when the entry MATCHES.  Predicates must not move point
 ;; permanently -- wrap any navigation in `save-excursion'.
+;;
+;; Org consults `org-agenda-skip-function' once per candidate headline,
+;; calling it if it holds a function and evaluating it as a form otherwise.
+;; `elute' reports on the entry point is on, so the variable takes the
+;; unevaluated form:
+;;
+;;   (setq org-agenda-skip-function
+;;         '(elute (elute-and (elute-std 'todo '("TODO"))
+;;                            (elute-not (elute-tag "urgent")))))
+;;
+;; Unquoted, that calls the boundary once, wherever point stands, and stores
+;; the single answer it produced.
 
 ;;; Code:
 
@@ -78,7 +90,8 @@
 
 (defun elute (pred &optional scope)
   "Return a skip position when PRED matches, else nil.
-This is the value you hand to `org-agenda-skip-function'.
+PRED is evaluated at the entry point is on, and the result is that
+entry's verdict under org's position-or-nil skip contract.
 SCOPE is `entry' (default) or `subtree', controlling how far to skip.
 The position computation mirrors `org-agenda-skip-if' exactly."
   (when (funcall pred)

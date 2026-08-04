@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The usage example set `org-agenda-skip-function` to `(elute ...)` unquoted,
+  which calls the boundary once at whatever position point holds and stores
+  that single answer. Org evaluates the variable per candidate headline, so it
+  takes the unevaluated form. The `elute` docstring and the README's boundary
+  section described the return value the same wrong way.
+
 ## [0.1.0] - 2026-08-04
 
 ### Added
