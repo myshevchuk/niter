@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-08-04
+
 ### Added
 
 - Boolean combinators for building compound skip predicates: `elute-and`,
@@ -37,4 +39,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as though it selected what was kept. Behaviour is unchanged — a matching
   predicate has always meant "skip this entry".
 
-[Unreleased]: https://github.com/myshevchuk/elute/commits/main
+[Unreleased]: https://github.com/myshevchuk/elute/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/myshevchuk/elute/releases/tag/v0.1.0
