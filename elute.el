@@ -1,15 +1,15 @@
-;;; niter.el --- Composable predicates for org-agenda-skip-function  -*- lexical-binding: t; -*-
+;;; elute.el --- Composable predicates for org-agenda-skip-function  -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2026  Mykhailo Shevchuk
 
 ;; Author: Mykhailo Shevchuk <mail+dev@mshevchuk.com>
 ;; Maintainer: Mykhailo Shevchuk <mail+dev@mshevchuk.com>
 ;; Created: 2026-07-21
-;; AI-Model: Claude Opus 4.8
+;; AI-Model: Claude Opus 4.8, claude-opus-5
 ;; Version: 0.1.0
 ;; Package-Requires: ((emacs "27.1"))
 ;; Keywords: convenience, outlines
-;; URL: https://github.com/myshevchuk/niter
+;; URL: https://github.com/myshevchuk/elute
 ;; SPDX-License-Identifier: MIT
 
 ;; This file is not part of GNU Emacs.
@@ -36,11 +36,14 @@
 ;; A small framework for building `org-agenda-skip-function' values out of
 ;; composable BOOLEAN predicates.
 ;;
+;; Entries run through a column of predicates; what is not retained elutes
+;; into the agenda.
+;;
 ;; Core idea: org's skip contract is position-or-nil (a position means
 ;; "skip to here", nil means "keep").  That composes under OR but not under
 ;; AND or NOT.  So we do all logic in boolean space -- predicates return
 ;; t/nil -- and translate to the position contract exactly once, at the
-;; boundary (`niter-skip').
+;; boundary (`elute').
 ;;
 ;; CONTRACT: a PREDICATE is a nullary function, called with point at the
 ;; beginning of a headline (as org does for skip functions), returning
@@ -55,25 +58,25 @@
 
 ;;;; Combinators -------------------------------------------------------------
 
-(defun niter-and (&rest preds)
+(defun elute-and (&rest preds)
   "Match when every PRED matches."
   (lambda () (cl-every #'funcall preds)))
 
-(defun niter-or (&rest preds)
+(defun elute-or (&rest preds)
   "Match when any PRED matches."
   (lambda () (cl-some #'funcall preds)))
 
-(defun niter-not (pred)
+(defun elute-not (pred)
   "Match when PRED does not match."
   (lambda () (not (funcall pred))))
 
-(defun niter-none (&rest preds)
+(defun elute-none (&rest preds)
   "Match when no PRED matches (NOR)."
   (lambda () (cl-notany #'funcall preds)))
 
 ;;;; Boundary: predicate -> skip function ------------------------------------
 
-(defun niter-skip (pred &optional scope)
+(defun elute (pred &optional scope)
   "Return a skip position when PRED matches, else nil.
 This is the value you hand to `org-agenda-skip-function'.
 SCOPE is `entry' (default) or `subtree', controlling how far to skip.
@@ -85,46 +88,46 @@ The position computation mirrors `org-agenda-skip-if' exactly."
 
 ;;;; Built-in conditions as predicates ---------------------------------------
 
-(defun niter-std (&rest conditions)
+(defun elute-std (&rest conditions)
   "Boolean predicate wrapping standard `org-agenda-skip-entry-if' CONDITIONS.
 Lets you reuse the built-in vocabulary inside the boolean layer, e.g.
-  (niter-std \\='todo \\='(\"TODO\"))
-  (niter-std \\='scheduled)
-  (niter-std \\='regexp \":noagenda:\")"
+  (elute-std \\='todo \\='(\"TODO\"))
+  (elute-std \\='scheduled)
+  (elute-std \\='regexp \":noagenda:\")"
   (lambda () (and (apply #'org-agenda-skip-entry-if conditions) t)))
 
 ;;;; Introspection predicates ------------------------------------------------
 
-(defun niter-tag (tag &optional local)
+(defun elute-tag (tag &optional local)
   "Match when the entry carries TAG.  With LOCAL non-nil, ignore inheritance."
   (lambda () (member tag (org-get-tags nil local))))
 
-(defun niter-prop (property &optional value)
+(defun elute-prop (property &optional value)
   "Match when PROPERTY is set (to VALUE, if given).  Inherited values count."
   (lambda ()
     (let ((v (org-entry-get (point) property t)))
       (and v (or (null value) (string= v value))))))
 
-(defun niter-heading (regexp)
+(defun elute-heading (regexp)
   "Match when the headline text (no tags/todo/priority) matches REGEXP."
   (lambda ()
     (let ((h (org-get-heading t t t t)))
       (and h (string-match-p regexp h)))))
 
-(defun niter-scheduled (days)
+(defun elute-scheduled (days)
   "Match when SCHEDULED falls before today + DAYS (an integer, may be negative)."
   (lambda ()
     (let ((s (org-entry-get (point) "SCHEDULED")))
       (and s (< (org-time-string-to-absolute s)
                 (+ (org-today) days))))))
 
-(defun niter-parent (pred)
+(defun elute-parent (pred)
   "Match when the DIRECT parent headline satisfies PRED."
   (lambda ()
     (save-excursion
       (and (org-up-heading-safe) (funcall pred)))))
 
-(defun niter-ancestor (pred)
+(defun elute-ancestor (pred)
   "Match when ANY ancestor headline satisfies PRED."
   (lambda ()
     (save-excursion
@@ -133,5 +136,5 @@ Lets you reuse the built-in vocabulary inside the boolean layer, e.g.
           (setq hit (funcall pred)))
         hit))))
 
-(provide 'niter)
-;;; niter.el ends here
+(provide 'elute)
+;;; elute.el ends here
