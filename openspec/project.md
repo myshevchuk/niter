@@ -17,8 +17,8 @@ negate one. `elute` sidesteps this by doing all logic in boolean space, where
 all three operators compose freely, and converting to the position contract
 exactly once, in the boundary function `elute`.
 
-The name is chromatographic: entries pass through a column of predicates, and
-what is not retained elutes into the agenda.
+The name is chromatographic: a predicate names what to elute, and matching
+entries are washed out of the agenda.
 
 ## Language and toolchain
 

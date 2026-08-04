@@ -30,7 +30,7 @@ agenda.
 #### Scenario: Predicate returns nil
 
 - **WHEN** `elute` is invoked with a predicate that returns nil
-- **THEN** it returns nil and the entry is retained by Org
+- **THEN** it returns nil and the entry is kept by Org
 
 ### Requirement: Matching entries yield a skip position
 

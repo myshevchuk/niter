@@ -2,8 +2,8 @@
 
 Composable predicates for `org-agenda-skip-function`.
 
-Entries run through a column of predicates; what is not retained elutes into the
-agenda.
+A predicate names what to elute: matching entries are washed out of the agenda,
+and everything else stays.
 
 Org's skip contract is *position-or-nil* (a position means "skip to here",
 `nil` means "keep"). That composes under OR but not under AND or NOT. `elute`
