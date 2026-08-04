@@ -31,5 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is now the bare `elute`, so a composed filter reads
   `(elute (elute-and ...))`. This affects only clones taken before the rename —
   the GitHub repository URL redirects to the new name.
+- Reframed the name in the documentation: `elute` means *wash out*. A predicate
+  names what to elute, and matching entries are washed out of the agenda. The
+  earlier framing cast the agenda as the eluate, which made the predicate look
+  as though it selected what was kept. Behaviour is unchanged — a matching
+  predicate has always meant "skip this entry".
 
 [Unreleased]: https://github.com/myshevchuk/elute/commits/main
